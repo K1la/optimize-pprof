@@ -13,6 +13,13 @@ import (
 
 type Handler struct{}
 
+// Item represents a single item for optimization
+type Item struct {
+	ID   int    `json:"id"`
+	Name string `json:"name"`
+	Qty  int    `json:"qty"`
+}
+
 func New() *Handler { return &Handler{} }
 
 // Add handler: /add?a=1&b=2
@@ -24,8 +31,21 @@ func (h *Handler) Add(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"result": a + b})
 }
 
-// Items returns a slice of items (simulate DB)
+// Items returns a slice of items (simulate DB) - OPTIMIZED VERSION
 func (h *Handler) Items(c *gin.Context) {
+	n := 1000
+	items := make([]Item, n) // Pre-allocate slice with exact size
+	for i := 0; i < n; i++ {
+		items[i] = Item{
+			ID:   i,
+			Name: fmt.Sprintf("item-%d", i),
+			Qty:  rand.Intn(1000),
+		}
+	}
+	c.JSON(http.StatusOK, gin.H{"items": items})
+}
+
+func (h *Handler) ItemsOLD(c *gin.Context) {
 	n := 1000
 	items := make([]map[string]interface{}, 0, n)
 	for i := 0; i < n; i++ {
